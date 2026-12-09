@@ -51,6 +51,12 @@ function repo(r) {
   return {owner: m[1], name: m[2], branch: r.branch, root: folder(r.root ?? "", "repo.root"), app};
 }
 
+/** The image above the title: the Observatory logo when unset or null, none when false. */
+function brandLogo(logo) {
+  if (logo === undefined || logo === null) return "/_obs/observatory.svg";
+  return logo === false ? null : logo;
+}
+
 export function loadConfig(raw) {
   if (!raw || typeof raw !== "object") throw new Error("observatory.config.js must export a config object");
   const sites = (raw.sites ?? []).map((s, i) => {
@@ -107,7 +113,7 @@ export function loadConfig(raw) {
     exceptions,
     sitesFolder,
     repo: repo(raw.repo),
-    brand: {title: raw.brand?.title ?? "Dashboards", accent: raw.brand?.accent ?? null, logo: raw.brand?.logo ?? null},
+    brand: {title: raw.brand?.title ?? "Dashboards", accent: raw.brand?.accent ?? null, logo: brandLogo(raw.brand?.logo)},
     auth: {
       sessionDays: auth.sessionDays ?? 30,
       allowedDomains: (auth.email?.allowedDomains ?? []).map((d) => d.toLowerCase()),
