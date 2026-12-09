@@ -348,6 +348,19 @@ Inputs.table(search, {
 Name every column in `header`: raw column names such as `admin1_name` should not reach the
 reader. Format years with `String`, or they show as "2,025".
 
+To let readers download a table or chart's rows, put `downloadButton` from the components
+package (0.5 or later) under it. Pass the rows the page shows, after its filters and with
+hidden values already `null`, and the table's `columns` and `header`, so the file matches
+the screen:
+
+```js
+import {downloadButton} from "@recodelabs/observatory-components";
+display(downloadButton(search, {filename: "coverage-by-district", columns, header}));
+```
+
+Leave numbers unformatted in the file (no `format` for them), so spreadsheets read them as
+numbers. The package's README lists the options.
+
 ## Notes at the foot
 
 ```html
