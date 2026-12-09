@@ -349,7 +349,8 @@ Name every column in `header`: raw column names such as `admin1_name` should not
 reader. Format years with `String`, or they show as "2,025".
 
 To let readers download a table or chart's rows, put `downloadButton` from the components
-package (0.5 or later) under it. Pass the rows the page shows, after its filters and with
+package (0.5 or later) under it. Leave it off a key figure, or a chart that shows a single
+number: there is nothing to download that the reader cannot already read. Pass the rows the page shows, after its filters and with
 hidden values already `null`, and the table's `columns` and `header`, so the file matches
 the screen:
 
