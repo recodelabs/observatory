@@ -112,7 +112,8 @@ selection. Columns of facets (`fx`) are not supported.
 
 `downloadButton` puts a "Download CSV" button under a table or chart. Pass it the rows the
 table or chart shows, after the page's filters, and the same `columns` and `header` as the
-table, so the file matches what is on screen.
+table, so the file matches what is on screen. Leave it off a key figure or a chart that
+shows a single number.
 
 ```js
 import {downloadButton} from "@recodelabs/observatory-components";
