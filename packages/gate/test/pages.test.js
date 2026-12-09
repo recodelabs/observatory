@@ -18,6 +18,23 @@ describe("logo", () => {
     const html = await (await withLogo.fetch(new Request("http://example.com/_obs/login", {headers: NAV}), env)).text();
     expect(html).toContain('<img class="logo" src="/_obs/observatory.svg" alt=""><h1>');
   });
+  // Every site shows the Observatory logo unless it names its own or turns it off; configs
+  // written before the default had logo: null, which still means the default.
+  it("the Observatory logo is the default, for an unset or null brand.logo", async () => {
+    for (const brand of [{title: BRAND}, {title: BRAND, logo: null}]) {
+      const app = createApp({...CONFIG, brand});
+      const html = await (await app.fetch(new Request("http://example.com/_obs/login", {headers: NAV}), env)).text();
+      expect(html).toContain('<img class="logo" src="/_obs/observatory.svg" alt="">');
+    }
+  });
+  it("brand.logo false shows no image, and a site's own logo replaces the default", async () => {
+    const none = createApp({...CONFIG, brand: {title: BRAND, logo: false}});
+    expect(await (await none.fetch(new Request("http://example.com/_obs/login", {headers: NAV}), env)).text()).not.toContain('class="logo"');
+    const own = createApp({...CONFIG, brand: {title: BRAND, logo: "/brand.png"}});
+    const html = await (await own.fetch(new Request("http://example.com/_obs/login", {headers: NAV}), env)).text();
+    expect(html).toContain('<img class="logo" src="/brand.png" alt="">');
+    expect(html).not.toContain("observatory.svg");
+  });
 });
 
 describe("login page", () => {
