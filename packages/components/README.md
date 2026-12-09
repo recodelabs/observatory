@@ -132,14 +132,20 @@ in the file, as long as the page passes the rows with that value already `null`.
 | `filename` | `"data"` | the file's name; `.csv` is added when missing |
 | `columns` | the first row's keys | the keys to write, in order |
 | `header` | the keys | `{key: label}` column headings, as in `Inputs.table` |
-| `format` | none | `{key: (value, row) => value}`, as in `Inputs.table`. Use it for labels (a country code to its name); leave numbers unformatted so spreadsheets read them as numbers |
+| `format` | none | `{key: (value, row) => value}`. Unlike `Inputs.table`, the second argument is the row, and empty values are not passed to it. Use it for labels (a country code to its name); leave numbers unformatted so spreadsheets read them as numbers |
 | `label` | `"Download CSV"` | the button's text |
 | `bom` | `true` | start the file with a UTF-8 byte order mark, so Excel reads accented names correctly |
 
-The rows are read when the button is clicked. They can be plain objects or the Arrow rows a
-DuckDB query returns. Empty values (`null`, `undefined`, `NaN`) are written as empty cells,
-dates as ISO 8601 (the day alone when the time is midnight UTC), and BigInt as whole numbers.
-Fields with commas, quotes or line breaks are quoted.
+`rows` is an array, read when the button is clicked, or a function that returns the rows.
+Rows can be plain objects or the Arrow rows a DuckDB query returns. Empty values (`null`,
+`undefined`, `NaN`) are written as empty cells, `Date` objects as ISO 8601 (the day alone
+when the time is midnight UTC), and BigInt as whole numbers. Fields with commas, quotes or
+line breaks are quoted. Text that starts with `=`, `+`, `-` or `@` (and is not a number) gets
+a leading `'`, so a spreadsheet does not run it as a formula.
+
+DuckDB's Arrow rows hold DATE and TIMESTAMP columns as numbers (milliseconds since 1970),
+not `Date` objects, and would be written as those numbers. Convert them first: in the query
+(`strftime(day, '%Y-%m-%d') AS day`), or with `new Date(ms)` when the page converts its rows.
 
 `toCSV(rows, {columns, header, format})` returns the CSV text, for a page that saves or
 sends it some other way.

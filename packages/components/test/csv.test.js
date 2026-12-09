@@ -60,3 +60,14 @@ test("toCSV: no rows still writes the header", () => {
   assert.equal(toCSV([], {columns: ["a", "b"], header: {a: "A"}}), "A,b\r\n");
   assert.equal(toCSV([]), "");
 });
+
+test("toCSV: header and format ignore keys inherited from Object.prototype", () => {
+  const rows = [{constructor: 1, toString: 2}];
+  assert.deepEqual(lines(toCSV(rows, {columns: ["constructor", "toString"]})), ["constructor,toString", "1,2"]);
+});
+
+test("toCSV: text that would run as a spreadsheet formula starts with '", () => {
+  const rows = [{t: "=1+1"}, {t: "+254 700"}, {t: "@sum"}, {t: "-x"}, {t: "-5"}, {t: -5}, {t: "a=b"}];
+  assert.deepEqual(lines(toCSV(rows)), ["t", "'=1+1", "'+254 700", "'@sum", "'-x", "-5", "-5", "a=b"]);
+  assert.equal(lines(toCSV([{t: '=HYPERLINK("x","y")'}]))[1], `"'=HYPERLINK(""x"",""y"")"`);
+});

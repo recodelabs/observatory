@@ -355,9 +355,13 @@ the screen:
 
 ```js
 import {downloadButton} from "@recodelabs/observatory-components";
+const columns = ["year", "unit", "targeted", "reached", "coverage"];
+const header = {year: "Year", unit: "District", targeted: "Targeted", reached: "Reached", coverage: "Coverage"};
+display(Inputs.table(search, {columns, header, format: {year: String, targeted: fmtInt, reached: fmtInt, coverage: fmtPct}, rows: 20}));
 display(downloadButton(search, {filename: "coverage-by-district", columns, header}));
 ```
 
+Convert DuckDB DATE and TIMESTAMP columns (numbers in Arrow rows) to dates or text first.
 Leave numbers unformatted in the file (no `format` for them), so spreadsheets read them as
 numbers. The package's README lists the options.
 
